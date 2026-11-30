@@ -1,0 +1,123 @@
+diff --git a/assets/n3.css b/assets/n3.css
+index 7e9a35f..c2d5fbd 100644
+--- a/assets/n3.css
++++ b/assets/n3.css
+@@ -210,6 +210,24 @@ ul{margin:0;padding:0;list-style:none}
+ .phone li b{display:block;color:#EEF2F4;font-size:13.5px;font-weight:600}
+ .phone li span{display:block;color:#8FA3B2;font-size:12px;margin-top:2px}
+ .phone .ask{margin-top:12px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:#6F8798;font-size:12.5px}
++/* Brief comes alive (n3.js adds .is-armed; without script or with reduced motion the card stays still) */
++.phone .answer{display:none}
++.phone.is-armed .answer{display:block;margin-top:10px;background:rgba(157,180,195,.08);border-radius:14px;padding:10px 12px;opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
++.phone.is-armed .answer.in{opacity:1;transform:none}
++.phone .answer b{display:block;color:#EEF2F4;font-size:12.5px;font-weight:600}
++.phone .answer span{display:block;color:#8FA3B2;font-size:12px;margin-top:2px}
++.phone .answer em{display:inline-block;margin-top:7px;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--hivis)}
++.phone.is-armed h4,.phone.is-armed li{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
++.phone.is-armed.is-on h4,.phone.is-armed li.in{opacity:1;transform:none}
++.phone.is-armed li i{transition:background-color .6s ease}
++.phone.is-on li.crit.in i{animation:briefpulse 2.2s ease-out infinite}
++.phone li.crit.done i{background:#3FA37A!important;animation:none}
++.phone li b,.phone li span{transition:color .4s ease}
++.phone [data-clock]{display:inline-block;transition:opacity .3s ease}
++.phone [data-ask].typing::after{content:"";display:inline-block;width:1px;height:12px;margin-left:2px;vertical-align:-2px;background:#8FA3B2;animation:briefcaret 1s steps(1) infinite}
++.phone [data-ask].typed{color:#C9D6DF}
++@keyframes briefpulse{0%{box-shadow:0 0 0 0 rgba(242,106,33,.55)}70%{box-shadow:0 0 0 7px rgba(242,106,33,0)}100%{box-shadow:0 0 0 0 rgba(242,106,33,0)}}
++@keyframes briefcaret{50%{opacity:0}}
+ 
+ /* Dark feature block */
+ .dark-block{background:var(--ink);color:var(--mist);position:relative;overflow:hidden}
+diff --git a/assets/n3.js b/assets/n3.js
+index 14a552f..288d672 100644
+--- a/assets/n3.js
++++ b/assets/n3.js
+@@ -38,6 +38,63 @@
+     document.getElementById('form-sent').hidden = true;
+   });
+ 
++  // Morning brief comes alive (platform page). Illustrative only.
++  // Plays while the card is on screen; still for reduced motion or old browsers.
++  var brief = document.querySelector('[data-brief]');
++  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
++  if (brief && !still && 'IntersectionObserver' in window) {
++    var clock = brief.querySelector('[data-clock]');
++    var items = brief.querySelectorAll('li');
++    var first = brief.querySelector('li.crit');
++    var fTitle = first.querySelector('b'), fNote = first.querySelector('span');
++    var ask = brief.querySelector('[data-ask]'), answer = brief.querySelector('[data-answer]');
++    var QUESTION = 'why was Site 3 down yesterday?';
++    var timers = [];
++    var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
++    var setClock = function (t) {
++      clock.style.opacity = 0;
++      at(250, function () { clock.textContent = t; clock.style.opacity = 1; });
++    };
++    var reset = function () {
++      timers.forEach(clearTimeout); timers = [];
++      brief.classList.remove('is-on');
++      clock.textContent = '05:59'; clock.style.opacity = 1;
++      for (var i = 0; i < items.length; i++) items[i].classList.remove('in');
++      first.classList.remove('done');
++      fTitle.textContent = '2 machines down at Site 3';
++      fNote.textContent = 'Parts on order. Owner assigned.';
++      ask.textContent = 'Ask N³ anything';
++      ask.classList.remove('typing', 'typed');
++      answer.classList.remove('in');
++    };
++    var play = function () {
++      reset();
++      at(600, function () { setClock('06:00'); brief.classList.add('is-on'); });
++      for (var i = 0; i < items.length; i++) (function (li, n) { at(1200 + n * 380, function () { li.classList.add('in'); }); })(items[i], i);
++      at(3600, function () {
++        ask.textContent = 'Ask: '; ask.classList.add('typing');
++        for (var c = 1; c <= QUESTION.length; c++) (function (k) {
++          at(k * 45, function () { ask.textContent = 'Ask: ' + QUESTION.slice(0, k); });
++        })(c);
++      });
++      var typed = 3600 + QUESTION.length * 45;
++      at(typed + 300, function () { ask.classList.remove('typing'); ask.classList.add('typed'); });
++      at(typed + 800, function () { answer.classList.add('in'); });
++      at(typed + 4200, function () {
++        setClock('09:40');
++        first.classList.add('done');
++        fTitle.textContent = 'Site 3 back in service';
++        fNote.textContent = 'Closed at 09:40. Evidence attached.';
++      });
++      at(typed + 10500, play);
++    };
++    brief.classList.add('is-armed');
++    reset();
++    new IntersectionObserver(function (entries) {
++      entries.forEach(function (e) { if (e.isIntersecting) play(); else reset(); });
++    }, { threshold: 0.35 }).observe(brief);
++  }
++
+   // Copy email
+   document.querySelectorAll('[data-copy]').forEach(function (b) {
+     b.addEventListener('click', function () {
+diff --git a/platform.html b/platform.html
+index e5bc17d..5977671 100644
+--- a/platform.html
++++ b/platform.html
+@@ -132,16 +132,17 @@
+ <li><span class="badge" style="background:#3FA37A">Closed</span><span>Closed with evidence, and counted in the monthly value report</span></li>
+ </ul>
+ </div>
+-<div><div class="phone floaty" role="img" aria-label="Example morning brief on a phone">
++<div><div class="phone floaty" role="img" aria-label="Example morning brief on a phone" data-brief>
+ <div class="phone-in">
+-<div class="ph"><span>06:00 · MORNING BRIEF</span><span>ILLUSTRATIVE</span></div>
++<div class="ph"><span><span data-clock>06:00</span> · MORNING BRIEF</span><span>ILLUSTRATIVE</span></div>
+ <h4>Good morning. Three things today.</h4>
+ <ul>
+-<li><i style="background:#F26A21"></i><div><b>2 machines down at Site 3</b><span>Parts on order. Owner assigned.</span></div></li>
++<li class="crit"><i style="background:#F26A21"></i><div><b>2 machines down at Site 3</b><span>Parts on order. Owner assigned.</span></div></li>
+ <li><i style="border:1.6px solid #F5B942"></i><div><b>Diesel variance at Site 5</b><span>Needs a check today. Evidence attached.</span></div></li>
+ <li><i style="background:#3FA37A"></i><div><b>Site 1 ahead of plan</b><span>Third day running.</span></div></li>
+ </ul>
+-<div class="ask">Ask: why was Site 3 down yesterday?</div>
++<div class="ask" data-ask>Ask: why was Site 3 down yesterday?</div>
++<div class="answer" data-answer><b>Site 3, yesterday</b><span>Two haulers waited on a hydraulic hose. 6.5 hours lost.</span><em>Job cards attached</em></div>
+ </div>
+ </div></div>
+ </div>

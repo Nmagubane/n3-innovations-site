@@ -210,6 +210,24 @@ ul{margin:0;padding:0;list-style:none}
 .phone li b{display:block;color:#EEF2F4;font-size:13.5px;font-weight:600}
 .phone li span{display:block;color:#8FA3B2;font-size:12px;margin-top:2px}
 .phone .ask{margin-top:12px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:#6F8798;font-size:12.5px}
+/* Brief comes alive (n3.js adds .is-armed; without script or with reduced motion the card stays still) */
+.phone .answer{display:none}
+.phone.is-armed .answer{display:block;margin-top:10px;background:rgba(157,180,195,.08);border-radius:14px;padding:10px 12px;opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
+.phone.is-armed .answer.in{opacity:1;transform:none}
+.phone .answer b{display:block;color:#EEF2F4;font-size:12.5px;font-weight:600}
+.phone .answer span{display:block;color:#8FA3B2;font-size:12px;margin-top:2px}
+.phone .answer em{display:inline-block;margin-top:7px;font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--hivis)}
+.phone.is-armed h4,.phone.is-armed li{opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
+.phone.is-armed.is-on h4,.phone.is-armed li.in{opacity:1;transform:none}
+.phone.is-armed li i{transition:background-color .6s ease}
+.phone.is-on li.crit.in i{animation:briefpulse 2.2s ease-out infinite}
+.phone li.crit.done i{background:#3FA37A!important;animation:none}
+.phone li b,.phone li span{transition:color .4s ease}
+.phone [data-clock]{display:inline-block;transition:opacity .3s ease}
+.phone [data-ask].typing::after{content:"";display:inline-block;width:1px;height:12px;margin-left:2px;vertical-align:-2px;background:#8FA3B2;animation:briefcaret 1s steps(1) infinite}
+.phone [data-ask].typed{color:#C9D6DF}
+@keyframes briefpulse{0%{box-shadow:0 0 0 0 rgba(242,106,33,.55)}70%{box-shadow:0 0 0 7px rgba(242,106,33,0)}100%{box-shadow:0 0 0 0 rgba(242,106,33,0)}}
+@keyframes briefcaret{50%{opacity:0}}
 
 /* Dark feature block */
 .dark-block{background:var(--ink);color:var(--mist);position:relative;overflow:hidden}
