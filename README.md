@@ -1,11 +1,11 @@
 # N³ Innovations website
 
-Static site for N³ Innovations, a South African mining technology company. Its product is N³ Mining Intelligence (fleet, fuel, maintenance and production intelligence, with compliance and safety on the same core). Longer term: closure, rehabilitation and mine development.
+Static site for N³ Innovations, a South African mining technology company. Its product is N³ Mining Intelligence: fleet, fuel, maintenance and production intelligence, with a daily morning brief.
 
-Pages: `index.html` (home), `technology.html` (AI use and security), `partners.html` (partners and funders), `privacy.html` (POPIA notice), `paia.html` (PAIA manual).
-Shared styles and script: `assets/site.css`, `assets/site.js`. Link preview image: `assets/og-image.png`.
+Pages: `index.html` (home), `platform.html` (the four services and the morning brief), `technology.html` (AI use and security), `company.html` (who we are, how we work), `contact.html` (contact details and enquiry form), `privacy.html` (POPIA notice), `paia.html` (PAIA manual). `partners.html` redirects to `/contact`.
+Shared styles and script: `assets/n3.css`, `assets/n3.js`. Link preview image: `assets/og-image.png`.
 Company profile: `assets/N3-Innovations-Company-Profile.pdf` (regenerate when contact details change).
-Also `CNAME` (custom domain, set by GitHub), `robots.txt`, `sitemap.xml`. No build step.
+Also `CNAME` (custom domain, set by GitHub), `robots.txt`, `sitemap.xml`. No build step. Links use clean URLs (/platform, /company, ...), served by GitHub Pages from the matching .html files.
 
 Live at https://www.n3innovations.co.za (DNS on Cloudflare, all records DNS only).
 
@@ -28,26 +28,12 @@ When N³ Innovations has its own domain:
 
 ## Changing the contact email
 
-The email address is set once, in `assets/site.js`:
-
-```js
-var CONTACT_EMAIL = 'info@n3innovations.co.za';
-```
-
-Change it there, and also in the `mailto:` fallbacks in `index.html` and `privacy.html`, so pages are right even before the script runs. Then regenerate the company profile PDF.
+The email address appears in `assets/n3.js` (the contact form's `mailto:`) and in the page footers and contact page. Search the repo for `info@n3innovations.co.za` and replace every match, then regenerate the company profile PDF.
 
 ## Still to add
 
 - Company registration number in the footer.
-- One-line credentials and LinkedIn links for each founder.
 - Confirm the PAIA Information Officer and register them with the Information Regulator.
-- Review the "Why now" figures every quarter.
-
-## Before going live, confirm
-
-- Formal company titles for the three co-founders. The site shows names and co-founder roles only.
-- Whether the study lead's mobile number should be public.
-- That each platform module described can be delivered at a first operation.
 
 ## Content rule
 
